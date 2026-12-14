@@ -329,7 +329,7 @@ const rc0=svg.getBoundingClientRect();for(let q=0;q<3;q++){ext();const v=S.vb.E,
 const tw=.048,lt=Math.max(.045,.55*mm),o={tw,lt,mm},hw=tw/2;
 svg.setAttribute('viewBox',`${ex0} ${ey0} ${ex1-ex0} ${ey1-ey0}`);if(S.vb.E)svg.setAttribute('viewBox',S.vb.E.join(' '));if(bg)svg.append(bgEl(bg));
 const ln=(x1,y1,x2,y2,w,c,x)=>gl(G,x1,y1,x2,y2,w,c,x),rc=(x,y,w,h,f,op)=>gr(G,x,y,w,h,f,op);
-if(S.wb){G.append(E(S.wb.pts?'polygon':'rect',{...(S.wb.pts?{points:S.wb.pts.map(q=>(q.x-S.wl.x)+','+(q.y-S.wl.y)).join(' ')}:{x:g0,y:-H,width:L-2*g0,height:H}),...(S.wb.pts?{}:{y:jkH()-H}),fill:'none',stroke:'#777','stroke-width':1.2,...VE}));ln(-2-endW(),jkH(),L+2+endW(),jkH(),2,'#555')}
+if(S.wb){G.append(E(S.wb.pts?'polygon':'rect',{...(S.wb.pts?{points:S.wb.pts.map(q=>(q.x-S.wl.x)+','+(q.y-S.wl.y)).join(' ')}:{x:g0,y:-H,width:L-2*g0,height:H}),...(S.wb.pts?{}:{y:jkH()-H}),fill:'#0a6cff','fill-opacity':.14,stroke:'#0a6cff','stroke-width':1.4,...VE}));ln(-2-endW(),jkH(),L+2+endW(),jkH(),2,'#555')}
 S.cano.forEach(c=>G.append(E('rect',{x:c.x0,y:-(c.z+c.h),width:c.x1-c.x0,height:c.h,fill:'#b08968','fill-opacity':.7,stroke:'#7f5539','stroke-width':1.2,...VE})));
 const bt=$('#bt').checked?rng($('#btL').value,n):new Set;
 if(S.show){const smv=$('#smd').value;
