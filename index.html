@@ -468,7 +468,7 @@ $('#undo').onclick=back;$('#redo').onclick=redo;
 const PH={},onP=(t,f)=>{PH[t]=f;svg.addEventListener(t,e=>{if(e.pointerType!=='touch')f(e)})};
 onP('pointerdown',ev=>{const p=ptr(ev);if(ev.button===1||ev.button===2){svg.setPointerCapture(ev.pointerId);S.pn={px:ev.clientX,py:ev.clientY,v:vbA(),rc:ev.button===2};return}if(S.mode==='Z'||S.mode==='N'||S.mode==='Q')return xClick(p);if(S.mode&&'KDMHRGC'.includes(S.mode))return mpd(ev,p);if(S.tab==='E'){p.x-=S.wl.x;p.y-=S.wl.y}
 if(S.tab==='P'){if(S.closed||S.mode)return;const q=planPt(p);if(!S.vb.P){S.vb.P=vbA();S.vf=true}
-if(S.pm==='rect'){if(!S.pr){S.pr={a:q};S.cur=q;st('対角の2点目をクリック(Escで取消)');ovl();return}const a=S.pr.a;S.pr=null;if(Math.abs(q.x-a.x)<.05||Math.abs(q.y-a.y)<.05){st('範囲が小さすぎます');draw();return}S.pts=[{x:a.x,y:a.y},{x:q.x,y:a.y},{x:q.x,y:q.y},{x:a.x,y:q.y}];st('');return close()}
+if(S.pm==='rect'){if(!S.pr){S.pr={a:q};S.cur=q;st(S.touch?'始点を指定しました。終点をタップしてください(2本指タップで取消)':'対角の2点目をクリック(Escで取消)');ovl();return}const a=S.pr.a;S.pr=null;if(Math.abs(q.x-a.x)<.05||Math.abs(q.y-a.y)<.05){st('範囲が小さすぎます');draw();return}S.pts=[{x:a.x,y:a.y},{x:q.x,y:a.y},{x:q.x,y:q.y},{x:a.x,y:q.y}];st('');return close()}
 if(S.pts.length>=3&&Math.hypot(q.x-S.pts[0].x,q.y-S.pts[0].y)<(S.touch?24:10)*pxu())return close();S.pts.push({x:q.x,y:q.y});draw();return}
 const px=S.px,sx=x=>S.show?px.reduce((b,v)=>Math.abs(v-x)<Math.abs(b-x)?v:b,0):Math.round(x*20)/20,lf=num('lift'),sz=z=>Math.round(z/lf)*lf;
 if(S.mode==='A'){const k=$('#itk').value,lfv=num('lift'),i=px.findIndex((v,q)=>q<px.length-1&&p.x>=v&&p.x<px[q+1]);
@@ -895,10 +895,10 @@ TP.set(e.pointerId,{x:e.clientX,y:e.clientY});if(document.activeElement&&documen
 if(TP.size===1)G={st:'wait',id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now()};else if(TP.size===2)pinchStart()});
 svg.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'||!TP.has(e.pointerId))return;TP.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!G)return;
 if(G.st==='pinch'){if(TP.size>=2)pinchMove();return}if(e.pointerId!==G.id||G.st==='done')return;
-if(G.st==='wait'){if(Math.hypot(e.clientX-G.x,e.clientY-G.y)<10)return;
+if(G.st==='wait'){if(Math.hypot(e.clientX-G.x,e.clientY-G.y)<14)return;
 if((S.mode&&'RCGDK'.includes(S.mode))||planIn())G.st='aim';else if(isR()){if(S.mode==='T'&&!hasR()){PH.pointerdown(fake(e,G.x,G.y));if(S.sm)G.st='drag';else{S.sr=null;G.st='aim'}}else G.st='aim'}else if(S.mode&&'OUMHTBY'.includes(S.mode)){G.st='drag';PH.pointerdown(fake(e,G.x,G.y))}else{G.st='pan';if(!S.vb[S.tab])S.vb[S.tab]=vbA();S.pn={px:G.x,py:G.y,v:vbA()}}}
 PH.pointermove(fake(e,e.clientX,G.st==='aim'?e.clientY-AIM:e.clientY));if(G.st==='aim'&&isR()){S.cur=ptr(fake(e,e.clientX,e.clientY-AIM));ovl()}});
-const end=e=>{if(e.pointerType!=='touch'||!TP.has(e.pointerId))return;TP.delete(e.pointerId);if(!G)return;const ok=e.type==='pointerup';
+const end=e=>{if(e.pointerType!=='touch'||!TP.has(e.pointerId))return;TP.delete(e.pointerId);if(!G)return;const ok=e.type==='pointerup'||(G.st==='wait'&&e.pointerId===G.id&&Math.hypot(e.clientX-G.x,e.clientY-G.y)<14);
 if(G.st==='pinch'){const g=G;G={st:'done'};if(g.moved){if(S.tab==='P'?S.closed:S.show)draw()}else if(ok&&Date.now()-g.t<400)back()}
 else if(G.st!=='done'&&e.pointerId===G.id){const st0=G.st;G={st:'done'};if(!ok)cancel();
 else if(st0==='wait'){if(isR())rtap(e,e.clientX,e.clientY);else{PH.pointerdown(fake(e,e.clientX,e.clientY));PH.pointerup(fake(e,e.clientX,e.clientY))}}
@@ -910,7 +910,7 @@ svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 /* ピンチ・長押し・ダブルタップでの範囲選択(青いハイライト)を防ぐ */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>svg.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-['touchstart','touchmove'].forEach(t=>svg.addEventListener(t,e=>{if(e.touches.length>1||e.cancelable)e.preventDefault()},{passive:false}));
+['touchstart','touchmove'].forEach(t=>svg.addEventListener(t,e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false}));
 const noSel=()=>{const g=getSelection();if(g&&!g.isCollapsed){const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))g.removeAllRanges()}};
 document.addEventListener('selectstart',e=>{const t=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);if(!(t&&t.closest&&t.closest('input,textarea,[contenteditable]')))e.preventDefault()});
 document.addEventListener('selectionchange',noSel);
