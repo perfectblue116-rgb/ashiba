@@ -44,6 +44,7 @@ header>#pick{margin-left:auto;background:var(--ac);border-color:var(--ac);color:
 .pane .r:not(:has(button,input,select,b,#msg,#smn)){display:none}#its{width:80px}#cv{position:relative}#cv>#st{position:absolute;left:14px;top:12px;max-width:70%;background:var(--pn);border:1px solid var(--bd);border-radius:6px;padding:3px 10px;pointer-events:none}#st:empty{display:none}
 html,body{touch-action:pan-x pan-y}body{height:100vh;height:100dvh}
 header,#cv,.pane button,.pane label{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body,svg,svg *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}svg *::selection,svg::selection{background:transparent}
 @media(pointer:coarse){header button,.pane button,.pane select,.pane input:not([type=checkbox]):not([type=range]){height:36px;font-size:16px}
 .pane input[type=checkbox]{width:20px;height:20px}.pane input[type=range]{height:32px}.pane{max-height:32vh;-webkit-overflow-scrolling:touch}.pane .hint{font-size:12px}
 header{flex-wrap:wrap!important}header #tabs{order:9;flex:1 0 100%!important;flex-wrap:wrap;border:0;margin:0;padding:0;overflow:visible}header #tabs button{font-size:14px;padding:3px 9px}}
@@ -901,6 +902,13 @@ if(!TP.size)G=null};
 svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
 /* ツールバー上のピンチでページ全体が拡大しないように(Safari) */
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+/* ピンチ・長押し・ダブルタップでの範囲選択(青いハイライト)を防ぐ */
+['gesturestart','gesturechange','gestureend'].forEach(t=>svg.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+['touchstart','touchmove'].forEach(t=>svg.addEventListener(t,e=>{if(e.touches.length>1||e.cancelable)e.preventDefault()},{passive:false}));
+const noSel=()=>{const g=getSelection();if(g&&!g.isCollapsed){const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))g.removeAllRanges()}};
+document.addEventListener('selectstart',e=>{const t=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);if(!(t&&t.closest&&t.closest('input,textarea,[contenteditable]')))e.preventDefault()});
+document.addEventListener('selectionchange',noSel);
+svg.addEventListener('contextmenu',e=>{if(S.touch)e.preventDefault()});
 if(matchMedia('(pointer:coarse)').matches){const h=document.querySelector('.pane .hint');if(h)h.textContent='2点校正で図面の2点をタップし、実寸を入力して適用。指でなぞって離すと十字で狙って指定できます。2本指で拡大縮小・移動、2本指タップで1つ戻る';st('タップで指定／2本指で拡大縮小・移動／2本指タップで戻る')}})();
 SK.forEach(k=>{const e=$('#'+k);DEF[k]=e.type==='checkbox'?e.checked:e.value});
 </script></body></html>
