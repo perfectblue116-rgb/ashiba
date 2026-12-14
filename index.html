@@ -151,7 +151,7 @@ return{O,I,es,hist,posts}}
 const pxu=()=>{const v=svg.viewBox.baseVal,r=svg.getBoundingClientRect();return Math.max(v.width/Math.max(1,r.width),v.height/Math.max(1,r.height))};
 /* 立面: 図面の交点に吸着した生座標 → 足場座標(x,z)。吸着できない軸は従来のスパン/段吸着 */
 function elP(o){const px=S.px,lf=num('lift'),x=o.x-S.wl.x,z=-(o.y-S.wl.y);return{x:o.sx?x:(S.show?px.reduce((b,v)=>Math.abs(v-x)<Math.abs(b-x)?v:b,0):Math.round(x*20)/20),z:o.sy?z:Math.round(z/lf)*lf}}
-const XM=m=>m==='G'||m==='K'||m==='D'||m==='R'||m==='C';
+const XM=m=>m==='G'||m==='K'||m==='D'||m==='R'||m==='C'||(S.touch&&!!m&&'OUBT'.includes(m));window.MK2=(G,x,y,c)=>G.append(E('circle',{cx:x,cy:y,r:7*(typeof pxu==='function'?pxu():.03),fill:c,stroke:'#fff','stroke-width':1.5,...VE}));
 const planIn=()=>S.tab==='P'&&!S.closed&&!S.mode;
 function updCur(){svg.style.cursor=(XM(S.mode)||planIn())?'none':''}
 /* 平面の外周点: 図面の線の交点に吸着(無ければ0.1m) */
@@ -356,10 +356,10 @@ if($('#msh').checked)meshSheet(G,o);
 S.ties=$('#tie').checked?ties():[];S.ties.forEach(t=>tieMark(G,px[t.i],-t.z,Math.min(tf*.45,.22)));
 const cur=S.wb===S.curWb;
 if(!S.pdfMode){(S.ng||[]).forEach(r=>G.append(E('rect',{x:r.x0-S.wl.x,y:r.yt-S.wl.y,width:r.x1-r.x0,height:r.yb-r.yt,fill:'#e11d48','fill-opacity':.08,stroke:'#e11d48','stroke-width':1,'stroke-dasharray':'5 3',...VE})));
-if(cur&&S.bd){const{a,b}=S.bd;G.append(E('rect',{x:Math.min(a.x,b.x)-S.wl.x,y:Math.min(a.y,b.y)-S.wl.y,width:Math.abs(b.x-a.x),height:Math.abs(b.y-a.y),fill:'#e11d4833',stroke:'#e11d48','stroke-width':1.5,...VE}))}
+if(cur&&S.bd){const{a,b}=S.bd;G.append(E('rect',{x:Math.min(a.x,b.x)-S.wl.x,y:Math.min(a.y,b.y)-S.wl.y,width:Math.abs(b.x-a.x),height:Math.abs(b.y-a.y),fill:'#e11d4833',stroke:'#e11d48','stroke-width':1.5,...VE}));if(S.touch)MK2(G,a.x-S.wl.x,a.y-S.wl.y,'#e11d48')}
 if(cur&&S.td)tieMark(G,px[S.td.i],-S.td.z,.3);
 if(cur&&S.sel)S.sel.forEach(b=>{for(let j=0;j<S.stH(b);j++){const i=stCol(b,j)+(S.sm?S.sm.d:0);if(i<0||i>=sp.length)continue;G.append(E('rect',{x:px[i],y:-(j+1)*lf,width:px[i+1]-px[i],height:lf,fill:'#16a34a','fill-opacity':.2,stroke:'#16a34a','stroke-width':1.5,...VE}))}});
-if(cur&&S.sr){const{a,b}=S.sr;G.append(E('rect',{x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(b.x-a.x),height:Math.abs(b.y-a.y),fill:'#16a34a22',stroke:'#16a34a','stroke-width':1.5,...VE}))}}
+if(cur&&S.sr){const{a,b}=S.sr;G.append(E('rect',{x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(b.x-a.x),height:Math.abs(b.y-a.y),fill:'#16a34a22',stroke:'#16a34a','stroke-width':1.5,...VE}));if(S.touch)MK2(G,a.x,a.y,'#16a34a')}}
 const B2=[],slab='昇降('+(w600()?'張出 一方向':$('#smd').value==='turn'?'内階段 折返':'内階段 一方向')+({seq:'・連続',skip:'・1スパン空き'}[$('#sty').value]||'')+')';S.stairs.forEach(i=>{const p=placeLbl(B2,(px[i]+px[i+1])/2,-top-tf*.8,0,-1,slab.length*tf*1.1*.62+tf*.4,tf*1.1);G.append(E('text',{x:p.x,y:p.y,'font-size':tf*1.1,'text-anchor':'middle',fill:'#16a34a'},slab+(stCyc(i)<S.stH(i)?' ※端で戻る':'')))});
 const chain=(x0,x1,z)=>gl(G,x0,-z,x1,-z,1.1,'#d6336c',{'stroke-dasharray':'14 3 2 3'});
 for(let j=0;j<n;j++){if(!sp.some((_,i)=>S.vis(i,j)))continue;const z=(j+1)*lf;chain(-tf*.3-ew,L+tf+ew,z);G.append(E('text',{x:-tf*.45-ew,y:-z+tf*.35,'font-size':tf,'text-anchor':'end',fill:'#d6336c'},(j+1)+'層'))}
@@ -382,7 +382,7 @@ let mr=0;sp.forEach((s,i)=>{const cx=(px[i]+px[i+1])/2,t=String(s),p=placeLbl(B,
 G.append(E('text',{x:L/2,y:dimY+tf*(1.3+mr*1.3+2.3),'font-size':tf*1.2,'text-anchor':'middle',fill:INK},`壁長 ${L}m / 最上作業床 地盤+${(jkH()+Math.max(0,...S.tz)).toFixed(2)}m(${Math.max(0,...S.tz.map(z=>Math.floor(z/lf+1e-6)))}層) 端数吸収 ${S.rem}mm`))}
 else S.ties=[];
 S.open.forEach(o=>G.append(E('rect',{x:o.x0-.02,y:-o.z1-.02,width:o.x1-o.x0+.04,height:o.z1-o.z0+.04,fill:'#4ade80','fill-opacity':.3,stroke:'#22c55e','stroke-width':1,...VE})));
-if(S.drag){const d=S.drag,m=S.mode==='O'||S.mode==='U';G.append(E('rect',{x:Math.min(d.a.x,d.b.x),y:m?-Math.max(d.a.z,d.b.z):-(+num('cz')+num('ch')),width:Math.abs(d.b.x-d.a.x),height:m?Math.abs(d.b.z-d.a.z):num('ch'),fill:S.mode==='O'?'#4ade804d':S.mode==='U'?'#0a6cff33':'#e11d4833',stroke:S.mode==='O'?'#22c55e':S.mode==='U'?'#0a6cff':'#e11d48','stroke-width':1.5,...VE}))}
+if(S.drag){const d=S.drag,m=S.mode==='O'||S.mode==='U';G.append(E('rect',{x:Math.min(d.a.x,d.b.x),y:m?-Math.max(d.a.z,d.b.z):-(+num('cz')+num('ch')),width:Math.abs(d.b.x-d.a.x),height:m?Math.abs(d.b.z-d.a.z):num('ch'),fill:S.mode==='O'?'#4ade804d':S.mode==='U'?'#0a6cff33':'#e11d4833',stroke:S.mode==='O'?'#22c55e':S.mode==='U'?'#0a6cff':'#e11d48','stroke-width':1.5,...VE}));if(S.touch)MK2(G,d.a.x,-d.a.z,S.mode==='O'?'#22c55e':'#0a6cff')}
 cmG(G,S.wb===S.curWb);signG(G,S.wb===S.curWb);svg.append(G);if(bg&&$('#ft').checked&&(S.show||S.done.length)){const t=bgEl(bg);t.setAttribute('style','mix-blend-mode:multiply;pointer-events:none');svg.append(t)}if(!S.wb&&!S.show)svg.append(E('text',{x:S.wl.x+L/2,y:S.wl.y-top/2,'font-size':tf*1.6,'text-anchor':'middle',fill:'#888'},'PDF読込 → 2点校正 → 建物範囲指定 → 足場図示'));qty();mk()}
 const tieV=()=>Math.min(5,num('tv')||5),tieH=()=>Math.min(5.5,num('th')||5.5);
 const tiePick=(xs,H)=>{const r=[0];let l=xs[0];for(let i=1;i<xs.length;i++)if(i===xs.length-1||xs[i+1]-l>H+1e-6){r.push(i);l=xs[i]}return r};
@@ -441,7 +441,7 @@ function undo(){if(!HS.u.length)return st('これ以上戻せません');HS.r.pu
 function redo(){if(!HS.r.length)return;HS.u.push(HS.last);restore(HS.r.pop())}
 /* 戻る(ボタン・Ctrl+Z・右クリック共通): 入力途中の点があればその1点を取消し、なければ直前の操作を取消す */
 function back(){const m=S.mode;let msg='';
-if(S.drag){S.drag=null;msg='範囲選択を取り消しました'}
+if(S.drag||S.bd||S.sr){S.drag=S.bd=S.sr=null;S.cur=null;ovl();msg='範囲の始点を取り消しました'}
 else if(S.rd){S.rd=null;msg='始点を取り消しました'}
 else if(S.pr&&planIn()){S.pr=null;msg='1点目を取り消しました'}
 else if(S.tmp.length&&(m==='G'||m==='D'||m==='K')){S.tmp.pop();if(m==='G'&&S.tmp.length<3)$('#mG').textContent='外壁範囲(多角形)';msg='1点戻しました'}
@@ -553,7 +553,7 @@ if(b.dxf){try{const D=parseDxf(b.dxf);if(b.dxfHide)D.hide=new Set(b.dxfHide);del
 if(!b.pdf||!window.pdfjsLib)return;try{pdfjsLib.GlobalWorkerOptions.workerSrc=WSRC;const bytes=Uint8Array.from(atob(b.pdf),c=>c.charCodeAt(0)).buffer,doc=await pdfjsLib.getDocument({data:bytes.slice(0)}).promise;if(S.bg[t]!==b)return;
 S.docs[t]={doc,name:b.name,bytes};(S.src=S.src||{})[t]={bytes,name:b.name,page:b.page};delete b.pdf;schedDet()}catch(e){st('保存されたPDFを開けませんでした。図面PDFを読み込み直してください')}}
 const MB={mCm:'Q',mZ:'Z',mN:'N',mA:'A',mR:'R',mG:'G',mC:'C',mO:'O',mU:'U',mS:'S',mT:'T',mB:'B',mY:'Y',mK:'K',mD:'D',mM:'M',mH:'H'};
-function setMode(m){S.zp=null;const hadSel=S.sel||S.bd||S.td;S.sel=S.sm=S.sr=S.bd=S.td=null;if(hadSel)setTimeout(draw);$('#mG').textContent='外壁範囲(多角形)';S.mode=m;S.cur=null;S.rd=null;S.pr=null;S.pick=-1;S.tmp=[];for(const k in MB)$('#'+k).classList.toggle('on',m===MB[k]);updCur();ovl()}
+function setMode(m){S.zp=null;const hadSel=S.sel||S.bd||S.td;S.sel=S.sm=S.sr=S.bd=S.td=S.drag=null;if(hadSel)setTimeout(draw);$('#mG').textContent='外壁範囲(多角形)';S.mode=m;S.cur=null;S.rd=null;S.pr=null;S.pick=-1;S.tmp=[];for(const k in MB)$('#'+k).classList.toggle('on',m===MB[k]);updCur();ovl()}
 Object.keys(MB).forEach(k=>$('#'+k).onclick=()=>k==='mG'&&S.mode==='G'&&S.tmp.length>=3?finG():setMode(S.mode===MB[k]?'':MB[k]));
 const vbA=()=>{const v=svg.viewBox.baseVal;return[v.x,v.y,v.width,v.height]};
 function mpd(ev,p){const m=S.mode,t=S.tab;if(m==='C'){if(!S.vb[t])S.vb[t]=vbA();const q=snapP(p);S.cur=q;if(!S.rd){S.rd={a:{x:q.x,y:q.y},b:{x:q.x,y:q.y}};st('庇の終点(対角)をクリック。Escで取消');ovl()}else{S.rd.b={x:q.x,y:q.y};finC()}return}if(m==='G'){if(!S.vb[t])S.vb[t]=vbA();const q=snapP(p);S.cur=q;const a=S.tmp[0];if(S.tmp.length>=3&&Math.hypot(q.x-a.x,q.y-a.y)<(S.touch?24:16)*pxu())return finG();S.tmp.push({x:q.x,y:q.y});if(S.tmp.length>=3)$('#mG').textContent='多角形を確定';st('頂点を順にクリック。3点以上打ったら「足場図示」か「多角形を確定」(始点クリック・Enterも可)');ovl();return}if(m==='R'){if(!S.vb[t])S.vb[t]=vbA();const q=snapP(p);S.cur=q;if(!S.rd){S.rd={a:{x:q.x,y:q.y},b:{x:q.x,y:q.y}};st('終点(対角)をクリック。ホイール拡大・右ドラッグでパン・右クリックで戻る・Escで取消');ovl()}else{S.rd.b={x:q.x,y:q.y};finR()}return}if(m==='M'||m==='H'){if(!S.vb[t])S.vb[t]=vbA();svg.setPointerCapture(ev.pointerId);if(m==='M'){if(S.bg[t])S.mv={p,x:S.bg[t].x,y:S.bg[t].y}}else S.pn={px:ev.clientX,py:ev.clientY,v:vbA()};return}
@@ -879,7 +879,13 @@ setPm('rect');
  2本指=ピンチで拡大縮小・移動 / 2本指タップ=1つ戻る。指が離れるまで点は確定しない(ピンチで誤って点が打たれない) */
 (()=>{const TP=new Map,AIM=60;let G=null;
 const fake=(e,x,y)=>({button:0,pointerId:e.pointerId,clientX:x,clientY:y}),two=()=>{const[a,b]=[...TP.values()];return{d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
-const cancel=()=>{if(S.mv){const b=S.bg[S.tab];if(b){b.x=S.mv.x;b.y=S.mv.y}S.mv=null}S.drag=null;S.pn=null;S.cur=null;draw()};
+const isR=()=>!!S.mode&&'OUBT'.includes(S.mode),hasR=()=>!!(S.drag||S.bd||S.sr);
+/* 範囲指定(開口・復旧・建物開口・昇降範囲): 始点タップ→終点タップ。ピンチで拡大・移動してから終点を取れる */
+const rtap=(e,x,y)=>{const f=fake(e,x,y);
+ if(hasR()){PH.pointermove(f);PH.pointerup(f);S.cur=null;ovl();return}
+ PH.pointerdown(f);
+ if(hasR()){S.cur=null;ovl();st('始点を指定しました。終点をタップ(指でなぞって離すと十字で狙えます。2本指タップで取消)')}else PH.pointerup(f)};
+const cancel=()=>{if(S.mv){const b=S.bg[S.tab];if(b){b.x=S.mv.x;b.y=S.mv.y}S.mv=null}if(!isR())S.drag=null;S.sm=null;S.pn=null;S.cur=null;draw()};
 function pinchStart(){if(G&&(G.st==='drag'||G.st==='aim'||G.st==='pan'))cancel();const m=two(),v=vbA(),r=svg.getBoundingClientRect(),k=Math.min(r.width/v[2],r.height/v[3]),ox=r.left+(r.width-v[2]*k)/2,oy=r.top+(r.height-v[3]*k)/2;
 G={st:'pinch',t:G?G.t:Date.now(),m,v,k,ox,oy,px:v[0]+(m.x-ox)/k,py:v[1]+(m.y-oy)/k,moved:false}}
 function pinchMove(){const m=two(),g=G;if(!g.moved&&Math.abs(m.d-g.m.d)<10&&Math.hypot(m.x-g.m.x,m.y-g.m.y)<10)return;g.moved=true;
@@ -890,13 +896,13 @@ if(TP.size===1)G={st:'wait',id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now()}
 svg.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'||!TP.has(e.pointerId))return;TP.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!G)return;
 if(G.st==='pinch'){if(TP.size>=2)pinchMove();return}if(e.pointerId!==G.id||G.st==='done')return;
 if(G.st==='wait'){if(Math.hypot(e.clientX-G.x,e.clientY-G.y)<10)return;
-if((S.mode&&'RCGDK'.includes(S.mode))||planIn())G.st='aim';else if(S.mode&&'OUMHTBY'.includes(S.mode)){G.st='drag';PH.pointerdown(fake(e,G.x,G.y))}else{G.st='pan';if(!S.vb[S.tab])S.vb[S.tab]=vbA();S.pn={px:G.x,py:G.y,v:vbA()}}}
-PH.pointermove(fake(e,e.clientX,G.st==='aim'?e.clientY-AIM:e.clientY))});
+if((S.mode&&'RCGDK'.includes(S.mode))||planIn())G.st='aim';else if(isR()){if(S.mode==='T'&&!hasR()){PH.pointerdown(fake(e,G.x,G.y));if(S.sm)G.st='drag';else{S.sr=null;G.st='aim'}}else G.st='aim'}else if(S.mode&&'OUMHTBY'.includes(S.mode)){G.st='drag';PH.pointerdown(fake(e,G.x,G.y))}else{G.st='pan';if(!S.vb[S.tab])S.vb[S.tab]=vbA();S.pn={px:G.x,py:G.y,v:vbA()}}}
+PH.pointermove(fake(e,e.clientX,G.st==='aim'?e.clientY-AIM:e.clientY));if(G.st==='aim'&&isR()){S.cur=ptr(fake(e,e.clientX,e.clientY-AIM));ovl()}});
 const end=e=>{if(e.pointerType!=='touch'||!TP.has(e.pointerId))return;TP.delete(e.pointerId);if(!G)return;const ok=e.type==='pointerup';
 if(G.st==='pinch'){const g=G;G={st:'done'};if(g.moved){if(S.tab==='P'?S.closed:S.show)draw()}else if(ok&&Date.now()-g.t<400)back()}
 else if(G.st!=='done'&&e.pointerId===G.id){const st0=G.st;G={st:'done'};if(!ok)cancel();
-else if(st0==='wait'){PH.pointerdown(fake(e,e.clientX,e.clientY));PH.pointerup(fake(e,e.clientX,e.clientY))}
-else if(st0==='aim'){PH.pointerdown(fake(e,e.clientX,e.clientY-AIM));PH.pointerup(fake(e,e.clientX,e.clientY-AIM))}
+else if(st0==='wait'){if(isR())rtap(e,e.clientX,e.clientY);else{PH.pointerdown(fake(e,e.clientX,e.clientY));PH.pointerup(fake(e,e.clientX,e.clientY))}}
+else if(st0==='aim'){if(isR())rtap(e,e.clientX,e.clientY-AIM);else{PH.pointerdown(fake(e,e.clientX,e.clientY-AIM));PH.pointerup(fake(e,e.clientX,e.clientY-AIM))}}
 else PH.pointerup(fake(e,e.clientX,e.clientY))}
 if(!TP.size)G=null};
 svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
@@ -909,6 +915,6 @@ const noSel=()=>{const g=getSelection();if(g&&!g.isCollapsed){const a=document.a
 document.addEventListener('selectstart',e=>{const t=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);if(!(t&&t.closest&&t.closest('input,textarea,[contenteditable]')))e.preventDefault()});
 document.addEventListener('selectionchange',noSel);
 svg.addEventListener('contextmenu',e=>{if(S.touch)e.preventDefault()});
-if(matchMedia('(pointer:coarse)').matches){const h=document.querySelector('.pane .hint');if(h)h.textContent='2点校正で図面の2点をタップし、実寸を入力して適用。指でなぞって離すと十字で狙って指定できます。2本指で拡大縮小・移動、2本指タップで1つ戻る';st('タップで指定／2本指で拡大縮小・移動／2本指タップで戻る')}})();
+if(matchMedia('(pointer:coarse)').matches){const h=document.querySelector('.pane .hint');if(h)h.textContent='2点校正で図面の2点をタップし、実寸を入力して適用。指でなぞって離すと十字で狙って指定できます。2本指で拡大縮小・移動、2本指タップで1つ戻る';st('タップで指定／2本指で拡大縮小・移動／2本指タップで戻る／範囲指定は始点→終点を順にタップ')}})();
 SK.forEach(k=>{const e=$('#'+k);DEF[k]=e.type==='checkbox'?e.checked:e.value});
 </script></body></html>
